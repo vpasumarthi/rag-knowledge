@@ -81,7 +81,7 @@ A calling application selects the relevant collection, submits a query with opti
 \end{tikzpicture}
 \end{center}
 
-**Corpus organization.** The index contains approximately 87,000 passages, including material extracted from approximately 700 literature PDFs. It is divided into three ChromaDB collections covering published work, active research material, and broader scientific literature. Separating these sources allows retrieval to be scoped by purpose and prevents material with different roles from competing within the same result set.
+**Corpus organization.** The index contains approximately 87,000 passages, including material extracted from approximately 700 literature PDFs. It is divided into three ChromaDB collections covering published work, active research material, and broader scientific literature. Separating these sources allows retrieval to be scoped by purpose and prevents material with different roles from competing within the same result set. Research and teaching statements are left out of the published-work collection while they are under development.
 
 **Document processing and provenance.** The ingestion pipeline supports PDF, LaTeX, Markdown, and plain-text sources. PDFs are processed at the page level, with longer pages divided further while retaining page metadata. LaTeX and Markdown sources use section or heading boundaries where available. Retrieved passages retain source metadata for verification.
 

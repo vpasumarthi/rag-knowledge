@@ -11,7 +11,7 @@ from mcp.server.fastmcp import FastMCP
 sys.path.insert(0, str(Path(__file__).parent))
 
 from embedding import get_embedding_function
-from query import load_config, get_client, search as rag_search
+from query import load_config, get_client, normalize_where, search as rag_search
 
 mcp = FastMCP("rag-knowledge", instructions="""
 RAG Knowledge Base with 3 collections:
@@ -40,7 +40,7 @@ def search_knowledge(collection: str, query: str, n_results: int = 5,
         collection: Collection name (my-work, active-research, literature)
         query: Natural language search query
         n_results: Number of results to return (default 5)
-        project: Filter by project (e.g. "project-a", "project-b")
+        project: Filter by a project name from config.yaml (e.g. "project-a"); collection_stats lists them
         source: Filter by source (e.g. "zotero", "endnote-phd")
         era: Filter by era (e.g. "phd", "purdue", "postdoc")
     """
@@ -145,7 +145,7 @@ def remove_documents(collection: str, project: str = None,
     try:
         col = client.get_collection(collection, embedding_function=ef)
         before = col.count()
-        col.delete(where=where)
+        col.delete(where=normalize_where(where))
         after = col.count()
         return f"Deleted {before - after} chunks from '{collection}' (was {before}, now {after})"
     except Exception as e:

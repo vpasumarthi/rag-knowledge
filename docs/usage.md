@@ -175,6 +175,10 @@ Each result dict has:
 results = search("active-research", "entropy contributions",
                  where={"project": "project-a"})
 
+# Combine project and era (both conditions must match)
+results = search("active-research", "validation gates",
+                 where={"project": "project-d", "era": "purdue"})
+
 # Only PhD-era literature
 results = search("literature", "band gap calculations",
                  where={"era": "phd"})

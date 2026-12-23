@@ -51,6 +51,13 @@ def get_client(cfg: dict) -> chromadb.PersistentClient:
     return chromadb.PersistentClient(path=cfg["chroma_path"])
 
 
+def normalize_where(where: dict | None) -> dict | None:
+    """Combine flat metadata filters with AND; preserve explicit Chroma operators."""
+    if where and len(where) > 1 and all(not k.startswith("$") for k in where):
+        return {"$and": [{key: value} for key, value in where.items()]}
+    return where
+
+
 def search(collection_name: str, query: str, n_results: int = 5,
            where: dict = None, config_path: str = None,
            rerank: bool = True) -> list[dict]:
@@ -74,7 +81,7 @@ def search(collection_name: str, query: str, n_results: int = 5,
     fetch_n = min(n_results * 4, 20) if rerank else n_results
     kwargs = {"query_texts": [query], "n_results": fetch_n}
     if where:
-        kwargs["where"] = where
+        kwargs["where"] = normalize_where(where)
 
     results = collection.query(**kwargs)
 
@@ -132,7 +139,7 @@ def delete_documents(collection_name: str, where: dict, config_path: str = None)
     ef = get_embedding_function()
     collection = client.get_collection(collection_name, embedding_function=ef)
     before = collection.count()
-    collection.delete(where=where)
+    collection.delete(where=normalize_where(where))
     after = collection.count()
     print(f"Deleted {before - after} chunks from '{collection_name}' "
           f"(was {before}, now {after})")
